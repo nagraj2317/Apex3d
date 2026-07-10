@@ -303,6 +303,28 @@
             const { user, products, setProducts } = useStore();
             const [view, setView] = useState('list');
             const [formData, setFormData] = useState({ id:'', name: '', description: '', price: '', imageUrl: '', category: '' });
+                // વેબસાઈટ ખુલતાની સાથે જ ફાયરબેઝમાંથી ડેટા લોડ કરવા માટે
+    React.useEffect(() => {
+        const loadProducts = async () => {
+            try {
+                const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+                const querySnapshot = await getDocs(collection(window.db, "products"));
+                const firebaseProducts = [];
+                querySnapshot.forEach((doc) => {
+                    firebaseProducts.push({ id: doc.id, ...doc.data() });
+                });
+                if(firebaseProducts.length > 0) {
+                    setProducts(firebaseProducts);
+                }
+            } catch (error) {
+                console.log("Error loading products: ", error);
+            }
+        };
+        if(window.db) {
+            loadProducts();
+        }
+    }, []);
+
 
             if (user?.email !== 'sachin2317u@gmail.com') { setCurrentTab('home'); return null; }
 
