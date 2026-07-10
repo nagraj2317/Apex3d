@@ -304,11 +304,14 @@
             const [view, setView] = useState('list');
             const [formData, setFormData] = useState({ id:'', name: '', description: '', price: '', imageUrl: '', category: '' });
                 // વેબસાઈટ ખુલતાની સાથે જ ફાયરબેઝમાંથી સાચો ડેટા લોડ કરવા માટે
+    if (user?.email !== 'sachin2317u@gmail.com') { return null; }
+
+    // ૧. કોઈ પણ લેગ વગર ઇન્સ્ટન્ટ ડેટા લોડ કરવા માટે
     React.useEffect(() => {
         const loadProducts = async () => {
+            if (!window.db || !window.fb) return;
             try {
-                const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-                const querySnapshot = await getDocs(collection(window.db, "products"));
+                const querySnapshot = await window.fb.getDocs(window.fb.collection(window.db, "products"));
                 const firebaseProducts = [];
                 querySnapshot.forEach((doc) => {
                     firebaseProducts.push({ id: doc.id, ...doc.data() });
@@ -321,56 +324,41 @@
             }
         };
 
-        // જો ફાયરબેઝ તૈયાર હોય તો તરત લોડ કરો, નહિતર તે તૈયાર થાય ત્યાં સુધી ચેક કરતા રહો
+        // કોઈ પણ વેઇટિંગ વગર ઇન્સ્ટન્ટ રન થશે
         if (window.db) {
             loadProducts();
         } else {
-            const interval = setInterval(() => {
-                if (window.db) {
-                    loadProducts();
-                    clearInterval(interval);
-                }
-            }, 500);
-            return () => clearInterval(interval);
+            setTimeout(loadProducts, 100);
         }
     }, []);
 
-
-            if (user?.email !== 'sachin2317u@gmail.com') { setCurrentTab('home'); return null; }
-
+    // ૨. ઇન્સ્ટન્ટ ડીલીટ કરવા માટે
     const handleDelete = async (id) => {
-        // ૧. વેબસાઈટમાંથી તરત ડીલીટ કરવા
         setProducts(products.filter(p => p.id !== id));
-        
-        // ૨. ફાયરબેઝ ડેટાબેઝમાંથી કાયમી ડીલીટ કરવા
         try {
-            const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-            await deleteDoc(doc(window.db, "products", id));
+            await window.fb.deleteDoc(window.fb.doc(window.db, "products", id));
             alert("પ્રોડક્ટ કાયમી ધોરણે ડીલીટ થઈ ગઈ છે!");
         } catch(error) { 
             console.log("Error: ", error); 
         }
-    }
+    };
 
+    // ૩. ઇન્સ્ટન્ટ સેવ કરવા માટે
     const handleSave = async (e) => {
         e.preventDefault();
         const payload = { ...formData, price: parseFloat(formData.price) };
         
         try {
-            const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-            
             if (formData.id) {
-                // જો જૂની પ્રોડક્ટ એડિટ/ચેન્જ કરી રહ્યા હોય
                 setProducts(products.map(p => p.id === formData.id ? payload : p));
-                await setDoc(doc(window.db, "products", formData.id), payload);
+                await window.fb.setDoc(window.fb.doc(window.db, "products", formData.id), payload);
                 alert("પ્રોડક્ટ સફળતાપૂર્વક અપડેટ થઈ ગઈ!");
             } else {
-                // જો બિલકુલ નવી પ્રોડક્ટ એડ કરી રહ્યા હોય
                 const newId = 'p' + Date.now();
                 const newProduct = { ...payload, id: newId };
                 
                 setProducts([newProduct, ...products]);
-                await setDoc(doc(window.db, "products", newId), newProduct);
+                await window.fb.setDoc(window.fb.doc(window.db, "products", newId), newProduct);
                 alert("નવી પ્રોડક્ટ ડેટાબેઝમાં કાયમી સેવ થઈ ગઈ છે!");
             }
             setView('list');
@@ -379,6 +367,7 @@
             alert("ડેટાબેઝમાં સેવ કરવામાં ભૂલ આવી!");
         }
     };
+            
 
 
             const handleImageUpload = (e) => {
