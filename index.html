@@ -303,7 +303,7 @@
             const { user, products, setProducts } = useStore();
             const [view, setView] = useState('list');
             const [formData, setFormData] = useState({ id:'', name: '', description: '', price: '', imageUrl: '', category: '' });
-                // વેબસાઈટ ખુલતાની સાથે જ ફાયરબેઝમાંથી ડેટા લોડ કરવા માટે
+                // વેબસાઈટ ખુલતાની સાથે જ ફાયરબેઝમાંથી સાચો ડેટા લોડ કરવા માટે
     React.useEffect(() => {
         const loadProducts = async () => {
             try {
@@ -320,8 +320,18 @@
                 console.log("Error loading products: ", error);
             }
         };
-        if(window.db) {
+
+        // જો ફાયરબેઝ તૈયાર હોય તો તરત લોડ કરો, નહિતર તે તૈયાર થાય ત્યાં સુધી ચેક કરતા રહો
+        if (window.db) {
             loadProducts();
+        } else {
+            const interval = setInterval(() => {
+                if (window.db) {
+                    loadProducts();
+                    clearInterval(interval);
+                }
+            }, 500);
+            return () => clearInterval(interval);
         }
     }, []);
 
