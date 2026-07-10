@@ -484,5 +484,29 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<AppProvider><App /></AppProvider>);
     </script>
+    <script type="module">
+  // Firebase SDK અને Firestore ઈમ્પોર્ટ કરો
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // તમારો Firebase કોન્ફિગરેશન કોડ
+  const firebaseConfig = {
+    apiKey: "AIzaSyBuATN-JUjY9ndWSbc4ojq8VWpCln0ej98",
+    authDomain: "apex3d-e63c2.firebaseapp.com",
+    projectId: "apex3d-e63c2",
+    storageBucket: "apex3d-e63c2.firebasestorage.app",
+    messagingSenderId: "72705610242",
+    appId: "1:72705610242:web:7d8e2341e8effc847d10db",
+    measurementId: "G-Y86DG4PTPN"
+  };
+
+  // Firebase ચાલુ કરો
+  const app = initializeApp(firebaseConfig);
+  
+  // ડેટાબેઝ ચાલુ કરો
+  const db = getFirestore(app);
+
+  console.log("Firebase Database સફળતાપૂર્વક કનેક્ટ થઈ ગયું છે!");
+</script>
 </body>
 </html>
