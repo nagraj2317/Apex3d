@@ -549,12 +549,11 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<AppProvider><App /></AppProvider>);
     </script>
-    <script type="module">
-  // Firebase SDK અને Firestore ઈમ્પોર્ટ કરો
+<script type="module">
+  // બધા જરૂરી ફાયરબેસ કમાન્ડ્સ એકસાથે પહેલેથી જ ઈમ્પોર્ટ કરો જેથી સ્પીડ વધે
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // તમારો Firebase કોન્ફિગરેશન કોડ
   const firebaseConfig = {
     apiKey: "AIzaSyBuATN-JUjY9ndWSbc4ojq8VWpCln0ej98",
     authDomain: "apex3d-e63c2.firebaseapp.com",
@@ -565,13 +564,13 @@
     measurementId: "G-Y86DG4PTPN"
   };
 
-  // Firebase ચાલુ કરો
   const app = initializeApp(firebaseConfig);
-  
-  // ડેટાબેઝ ચાલુ કરો
   window.db = getFirestore(app);
-
-  console.log("Firebase Database સફળતાપૂર્વક કનેક્ટ થઈ ગયું છે!");
+  
+  // આ લાઈન તમારી બાકીની બધી સિસ્ટમને ઇન્સ્ટન્ટ (ઝડપી) બનાવી દેશે
+  window.fb = { collection, getDocs, doc, setDoc, deleteDoc };
+  console.log("Firebase Super-Charged & Ready!");
 </script>
+
 </body>
 </html>
