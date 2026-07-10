@@ -306,15 +306,48 @@
 
             if (user?.email !== 'sachin2317u@gmail.com') { setCurrentTab('home'); return null; }
 
-            const handleDelete = (id) => setProducts(products.filter(p => p.id !== id));
+    const handleDelete = async (id) => {
+        // ૧. વેબસાઈટમાંથી તરત ડીલીટ કરવા
+        setProducts(products.filter(p => p.id !== id));
+        
+        // ૨. ફાયરબેઝ ડેટાબેઝમાંથી કાયમી ડીલીટ કરવા
+        try {
+            const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+            await deleteDoc(doc(window.db, "products", id));
+            alert("પ્રોડક્ટ કાયમી ધોરણે ડીલીટ થઈ ગઈ છે!");
+        } catch(error) { 
+            console.log("Error: ", error); 
+        }
+    }
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        const payload = { ...formData, price: parseFloat(formData.price) };
+        
+        try {
+            const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
             
-            const handleSave = (e) => {
-                e.preventDefault();
-                const payload = { ...formData, price: parseFloat(formData.price) };
-                if (formData.id) setProducts(products.map(p => p.id === formData.id ? payload : p));
-                else setProducts([{ ...payload, id: 'p' + Date.now() }, ...products]);
-                setView('list');
-            };
+            if (formData.id) {
+                // જો જૂની પ્રોડક્ટ એડિટ/ચેન્જ કરી રહ્યા હોય
+                setProducts(products.map(p => p.id === formData.id ? payload : p));
+                await setDoc(doc(window.db, "products", formData.id), payload);
+                alert("પ્રોડક્ટ સફળતાપૂર્વક અપડેટ થઈ ગઈ!");
+            } else {
+                // જો બિલકુલ નવી પ્રોડક્ટ એડ કરી રહ્યા હોય
+                const newId = 'p' + Date.now();
+                const newProduct = { ...payload, id: newId };
+                
+                setProducts([newProduct, ...products]);
+                await setDoc(doc(window.db, "products", newId), newProduct);
+                alert("નવી પ્રોડક્ટ ડેટાબેઝમાં કાયમી સેવ થઈ ગઈ છે!");
+            }
+            setView('list');
+        } catch(error) {
+            console.log("Error: ", error);
+            alert("ડેટાબેઝમાં સેવ કરવામાં ભૂલ આવી!");
+        }
+    };
+
 
             const handleImageUpload = (e) => {
                 const file = e.target.files[0];
