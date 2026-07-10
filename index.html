@@ -504,7 +504,7 @@
   const app = initializeApp(firebaseConfig);
   
   // ડેટાબેઝ ચાલુ કરો
-  const db = getFirestore(app);
+  window.db = getFirestore(app);
 
   console.log("Firebase Database સફળતાપૂર્વક કનેક્ટ થઈ ગયું છે!");
 </script>
